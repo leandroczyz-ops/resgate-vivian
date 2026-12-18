@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Resgate sua Surpresa</title>
+
+  <!-- Prévia do link no WhatsApp (apenas texto) -->
+  <meta property="og:title" content="Sua surpresa está quase liberada." />
+  <meta property="og:description" content="Aguarde a contagem regressiva para resgatar o seu presente às 18:00." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://leandroczyz-ops.github.io/resgate-vivian/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070709;
+      --card: rgba(18, 18, 22, 0.88);
+      --gold: #d4af37;
+      --gold-soft: #f0d78c;
+      --gold-dim: rgba(212, 175, 55, 0.3);
+      --text: #f5f2ea;
+      --muted: #a8a192;
+      --danger: #e57373;
+      --danger-dim: rgba(229, 115, 115, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14), transparent 55%),
+        radial-gradient(circle at 50% 86%, rgba(212, 175, 55, 0.08), transparent 60%),
+        linear-gradient(180deg, #0a0a0e 0%, #050507 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.4;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 26px;
+      padding: 36px 24px 30px;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(240, 215, 140, 0.18);
+    }
+
+    .card.error-card {
+      border-color: var(--danger-dim);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(229, 115, 115, 0.16);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-soft);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .badge.danger {
+      border-color: rgba(229, 115, 115, 0.4);
+      background: rgba(229, 115, 115, 0.1);
+      color: #f4a4a4;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse 1.8s infinite;
+    }
+
+    .badge.danger .dot {
+      background: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--gold-soft);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .error-card h1 {
+      color: #f7c0c0;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .cd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .cd-box {
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 14px;
+      padding: 14px 6px;
+    }
+
+    .cd-num {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      line-height: 1.1;
+    }
+
+    .cd-lbl {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #d4af37, #b88b1e);
+      color: #0b0b0d;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(212, 175, 55, 0.25);
+      transition: transform 0.18s ease, filter 0.18s ease, opacity 0.2s ease;
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-gold:not(:disabled):active {
+      transform: scale(0.98);
+      filter: brightness(1.08);
+    }
+
+    .protocol {
+      display: inline-block;
+      margin-bottom: 22px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px dashed rgba(229, 115, 115, 0.38);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      color: var(--text);
+      letter-spacing: 0.06em;
+    }
+
+    .protocol span {
+      color: #f4a4a4;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <!-- TELA 1: CONTAGEM E RESGATE -->
+  <section id="screenTeaser" class="screen active">
+    <main class="card">
+      <div class="badge">
+        <span class="dot"></span>
+        <span id="statusBadge">Aguardando Liberação</span>
+      </div>
+      <h1 id="mainTitle">Sua surpresa está quase lá.</h1>
+      <p id="mainSubtitle" class="subtitle">
+        Assim que o relógio zerar às 18:00, o botão abaixo será liberado para o resgate.
+      </p>
+
+      <div id="cdGrid" class="cd-grid">
+        <div class="cd-box">
+          <div id="cdHours" class="cd-num">00</div>
+          <div class="cd-lbl">Horas</div>
+        </div>
+        <div class="cd-box">
+          <div id="cdMins" class="cd-num">00</div>
+          <div class="cd-lbl">Min</div>
+        </div>
+        <div class="cd-box">
+          <div id="cdSecs" class="cd-num">00</div>
+          <div class="cd-lbl">Seg</div>
+        </div>
+      </div>
+
+      <button id="redeemBtn" class="btn-gold" disabled>Aguardando 18:00...</button>
+    </main>
+  </section>
+
+  <!-- TELA 2: RESGATE EXCEDIDO + SAC -->
+  <section id="screenError" class="screen">
+    <main class="card error-card">
+      <div class="badge danger">
+        <span class="dot"></span>
+        <span>Erro #429 • Sistema</span>
+      </div>
+      <h1>Número de resgates excedido.</h1>
+      <p class="subtitle">
+        Identificamos um volume acima do permitido para a liberação desta surpresa no momento. Entre em contato com o suporte para desbloquear manualmente.
+      </p>
+
+      <div class="protocol">
+        Protocolo de atendimento: <span>#VIV-1812</span>
+      </div>
+
+      <a
+        id="sacBtn"
+        class="btn-gold"
+        href="https://wa.me/5541999223843?text=Oi%2C%20atendente!%20Tentei%20resgatar%20minha%20surpresa%20das%2018%3A00%20mas%20deu%20%22n%C3%BAmero%20de%20resgates%20excedido%22%20(Protocolo%20%23VIV-1812).%20Pode%20me%20ajudar%3F%20%F0%9F%91%80"
+        target="_blank"
+        rel="noopener"
+      >
+        Falar com o SAC / Atendente
+      </a>
+    </main>
+  </section>
+
+  <script>
+    // Alvo: 18/12/2026 às 18:00 (horário de Brasília)
+    const TARGET_TIME = new Date('2026-12-18T18:00:00-03:00').getTime();
+
+    const screenTeaser = document.getElementById('screenTeaser');
+    const screenError = document.getElementById('screenError');
+    const redeemBtn = document.getElementById('redeemBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const mainTitle = document.getElementById('mainTitle');
+    const mainSubtitle = document.getElementById('mainSubtitle');
+    const cdGrid = document.getElementById('cdGrid');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function updateTimer() {
+      const diff = TARGET_TIME - Date.now();
+      if (diff <= 0) {
+        statusBadge.textContent = 'Liberado';
+        mainTitle.textContent = 'Chegou a hora!';
+        mainSubtitle.textContent = 'Toque no botão abaixo para resgatar a sua surpresa.';
+        cdGrid.style.display = 'none';
+        redeemBtn.disabled = false;
+        redeemBtn.textContent = 'Resgatar Surpresa';
+        return;
+      }
+
+      const h = Math.floor(diff / (1000 * 60 * 60));
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById('cdHours').textContent = pad(h);
+      document.getElementById('cdMins').textContent = pad(m);
+      document.getElementById('cdSecs').textContent = pad(s);
+    }
+
+    redeemBtn.addEventListener('click', () => {
+      if (redeemBtn.disabled) return;
+      redeemBtn.textContent = 'Validando resgate...';
+      redeemBtn.disabled = true;
+      setTimeout(() => {
+        screenTeaser.classList.remove('active');
+        screenError.classList.add('active');
+      }, 900);
+    });
+
+    setInterval(updateTimer, 1000);
+    updateTimer();
+  </script>
+</body>
+</html>
